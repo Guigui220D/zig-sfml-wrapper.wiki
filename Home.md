@@ -9,7 +9,7 @@ You may contribute by improving existing pages, making new ones, or make simple 
 ## Pages
 
 - Compiling your project [todo]
-- Examples breakdown [todo]
+- [[Examples]]
 - Contributing [todo]
 - Documented differences with the c++ sfml [todo]
 - Pros and cons of zig for sfml [todo]
