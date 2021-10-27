@@ -10,6 +10,6 @@ You may contribute by improving existing pages, making new ones, or make simple 
 
 - [[Compiling your project]]
 - [[Examples]]
-- Contributing [todo]
-- Documented differences with the c++ sfml [todo]
-- Pros and cons of zig for sfml [todo]
+- [[Contributing]] [todo]
+- [[Documented differences with the c++ sfml]] [todo]
+- [[Pros and cons of zig for sfml]] [todo]
