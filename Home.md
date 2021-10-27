@@ -8,7 +8,7 @@ You may contribute by improving existing pages, making new ones, or make simple 
 
 ## Pages
 
-- Compiling your project [todo]
+- [[Compiling your project]]
 - [[Examples]]
 - Contributing [todo]
 - Documented differences with the c++ sfml [todo]
