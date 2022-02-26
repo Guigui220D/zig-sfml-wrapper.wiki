@@ -21,7 +21,7 @@ exe.addPackagePath("sfml", "sfml-wrapper/src/sfml/sfml.zig");
 
 ### Adding the system library
 
-If the system libraries are not provided by the system, you will first need to add the lib folder path before linking. You shall do that through `.addLibPath(...)`. Of course you will need to provide a path to the csfml libs you downloaded. 
+*If the system libraries are not provided by the system*, you will first need to add the lib folder path before linking. You shall do that through `.addLibPath(...)`. Of course you will need to provide a path to the csfml libs you downloaded. 
 
 Next, link those four libraries:
 
@@ -30,7 +30,7 @@ Next, link those four libraries:
 - csfml-window
 - csfml-audio
 
-If this failed, make sure the compiler can reach them (for instance the addLibPath() could be wrong). You can add csfml-network as well, but those functionalities of the CSFML aren't wrapped in this project.
+If this failed, make sure the compiler can reach them (for instance the addLibPath() could be wrong). You can add csfml-network as well, but those functionalities of the CSFML aren't wrapped (yet) in this project.
 
 ### Including the c headers
 
@@ -38,14 +38,14 @@ The wrapper uses `@cImport()` and `@cInclude()` in `src/sfml/sfml_import.zig`. T
 
 ### Adding the dynamic link libraries
 
-You will need your program to be able to reach the dynamic libs (.dlls on windows). Depending on what functionalities you use, you will need some of these (this is for windows, it will differ on other OSes):
+You will need your program to be able to reach the dynamic libs. On windows, those are the DLLs you need, you can for instance put them in the project directory.
 
 - csfml-system-2.dll
 - csfml-window-2.dll
 - csfml-graphics-2.dll
 - csfml-audio-2.dll (and openal32.dll)
 
-Make sure you don't forget these. The build error could be a little bit cryptic if you have a run step that fails because of this.
+If you forget these, the build error could be a little bit cryptic. On linux, if libcsfml is properly installed, the program will be able to reach them automatically without you having to put them in the directory.
 
 ## How to compile the examples?
 
@@ -65,12 +65,12 @@ pub fn build(b: *Builder) void {
     const exe = b.addExecutable("sfml", "src/main.zig");
     exe.linkLibC();
     exe.addPackagePath("sfml", "sfml-wrapper/src/sfml/sfml.zig");
-    exe.addLibPath("csfml/lib/msvc/");
+    exe.addLibPath("csfml/lib/msvc/"); // In the case of windows
     exe.linkSystemLibrary("csfml-graphics");
     exe.linkSystemLibrary("csfml-system");
     exe.linkSystemLibrary("csfml-window");
     exe.linkSystemLibrary("csfml-audio");
-    exe.addIncludeDir("csfml/include/");
+    exe.addIncludeDir("csfml/include/"); // Not always necessary
     exe.setTarget(target);
     exe.setBuildMode(mode);
     exe.install();
@@ -80,7 +80,7 @@ pub fn build(b: *Builder) void {
 }
 ```
 
-And here is how I organize my project tree:
+And here is how I organize my project tree when working on windows:
 
 + sfml-wrapper
 + csfml
@@ -88,3 +88,5 @@ And here is how I organize my project tree:
 + + lib
 + src
 + build.zig
+
+On linux, you don't need to put the csfml headers and lib files in the project directory if the lib is installed on the system.
