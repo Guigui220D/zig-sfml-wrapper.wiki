@@ -23,12 +23,13 @@ exe.addPackagePath("sfml", "sfml-wrapper/src/sfml/sfml.zig");
 
 *If the system libraries are not provided by the system*, you will first need to add the lib folder path before linking. You shall do that through `.addLibPath(...)`. Of course you will need to provide a path to the csfml libs you downloaded. 
 
-Next, link those four libraries:
+Next, link those four libraries (or only those you need):
 
 - csfml-graphics
 - csfml-system
 - csfml-window
 - csfml-audio
+- csfml-network
 
 If this failed, make sure the compiler can reach them (for instance the addLibPath() could be wrong). You can add csfml-network as well, but those functionalities of the CSFML aren't wrapped (yet) in this project.
 
@@ -44,6 +45,7 @@ You will need your program to be able to reach the dynamic libs. On windows, tho
 - csfml-window-2.dll
 - csfml-graphics-2.dll
 - csfml-audio-2.dll (and openal32.dll)
+- csfml-network-2.dll
 
 If you forget these, the build error could be a little bit cryptic. On linux, if libcsfml is properly installed, the program will be able to reach them automatically without you having to put them in the directory.
 
