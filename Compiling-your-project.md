@@ -1,5 +1,7 @@
 ## How to compile your project with this wrapper?
 
+# OUTDATED: TODO: explain how to use with zig's zon package manager
+
 ### Adding this as a submodule
 
 A good way to start is to add this repos as a submodule using git.
