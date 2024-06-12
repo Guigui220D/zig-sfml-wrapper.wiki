@@ -1,43 +1,68 @@
-## How to compile your project with this wrapper?
+## How to use this wrapper in your project?
 
-# OUTDATED: TODO: explain how to use with zig's zon package manager
+### Installing CSFML
 
-### Adding this as a submodule
+If you're a linux user, you'll be able to find how to compile and install CSFML system wide. Otherwise you need to get CSFML somewhere with its library files and includes. Keep the paths for later if it's not installed system wide.
 
-A good way to start is to add this repos as a submodule using git.
+### Adding this as a module
 
-`git submodule add git@github.com:Guigui220D/zig-sfml-wrapper.git`
+Thanks to Zig's package manager, adding the module to your project is fairly easy:
 
-You can also simply download the source folder and add it to your project tree.
+`zig fetch --save https://github.com/Guigui220D/zig-sfml-wrapper/archive/COMMIT_HASH.tar.gz`
+
+Replace the commit hash with the actual commit you want to import. 
 
 ### Adding the package
 
-In your build.zig build file, add the package to your compilation step. You will need to add `src/sfml/sfml.zig`. This will allow you to refer to this file as `sfml` or whatever you called it in `.addPackagePath(...)`.
-
-Example:
+In your build.zig, add these lines to get the module and add it to your executable:
 
 ```zig
-const exe = b.addExecutable("main", "src/main.zig");
-exe.addPackagePath("sfml", "sfml-wrapper/src/sfml/sfml.zig");
+const dep = b.dependency("sfml", .{}).module("sfml");
+exe.root_module.addImport("sfml", dep);
 ```
 
-### Adding the system library
+Replace `exe` with the name of the compile you're trying to make. You'll then be able to refer to `@import("sfml")` in your project. Doing this in two lines allows to get the dependency and add the include and library paths if needed.
 
-*If the system libraries are not provided by the system*, you will first need to add the lib folder path before linking. You shall do that through `.addLibPath(...)`. Of course you will need to provide a path to the csfml libs you downloaded. 
+### Adding the include path
 
-Next, link those four libraries (or only those you need):
+If you have installed CSFML system-wide, you can skip this step. Otherwise, provide the path to the `include` folder of CSFML this way:
 
-- csfml-graphics
-- csfml-system
-- csfml-window
-- csfml-audio
-- csfml-network
+```zig
+dep.addIncludePath(b.path("csfml/include/"));
+```
 
-If this failed, make sure the compiler can reach them (for instance the addLibPath() could be wrong). You can add csfml-network as well, but those functionalities of the CSFML aren't wrapped (yet) in this project.
+Change it to what the actual path is.
 
-### Including the c headers
+### Adding the library path
 
-The wrapper uses `@cImport()` and `@cInclude()` in `src/sfml/sfml_import.zig`. Those files will have to be found by the compiler so you need to provide their folder in the build script with `.addIncludeDir("csfml/include")` (or whatever the path is). Don't include the SFML folder in that path because the `@cIncludes()` go through that folder.
+If you have installed CSFML system-wide, you can skip this step. Otherwise, provide the path to the libs folder of CSFML this way:
+
+```zig
+exe.addLibraryPath(b.path("csfml/lib/msvc/"));
+```
+
+Change the path to what it actually should be. If you need something else than the mmsvc binaries, get that instead. Make sure you have downloaded CSFML with it's compiled libraries or that you have compiled it yourseld.
+
+### Linking CSFML
+
+In your `build.zig`, import `const sfml = @import("sfml")` to get access to the helper function. You can then do
+
+```zig
+sfml.link(exe);
+```
+
+This will link all of these:
+
+```zig
+exe.linkLibC();
+exe.linkSystemLibrary("csfml-graphics");
+exe.linkSystemLibrary("csfml-system");
+exe.linkSystemLibrary("csfml-window");
+exe.linkSystemLibrary("csfml-audio");
+exe.linkSystemLibrary("csfml-network");
+```
+
+You can also call these manually especially if you want to not link all of them.
 
 ### Adding the dynamic link libraries
 
@@ -49,48 +74,45 @@ You will need your program to be able to reach the dynamic libs. On windows, tho
 - csfml-audio-2.dll (and openal32.dll)
 - csfml-network-2.dll
 
-If you forget these, the build error could be a little bit cryptic. On linux, if libcsfml is properly installed, the program will be able to reach them automatically without you having to put them in the directory.
+If you forget these, the build error could be a little bit cryptic. On linux, if libcsfml is properly installed, the program will be able to reach them automatically without you having to put them in the directory. Sometimes you need to edit `LD_LIBRARY_PATH` to make it work, on linux.
 
-## How to compile the examples?
-
-This repos has a build.zig file for tests and examples. It has steps called `test` and `run-[example_name]` (see [[Examples]] for a list of the examples you can test). Right now this build.zig file is a bit dumb and is only for me, on windows. Feel free to upgrade it to work in more situations. You can refer to the section above to make it work.
-
-## Build.zig example
-
-Here is an example of how I compile most of my sfml projects:
+### Complete build.zig
 
 ```zig
-const Builder = @import("std").build.Builder;
+const std = @import("std");
+const sfml = @import("sfml");
 
-pub fn build(b: *Builder) void {
+pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
-    const mode = b.standardReleaseOptions();
+    const mode = b.standardOptimizeOption(.{});
 
-    const exe = b.addExecutable("sfml", "src/main.zig");
-    exe.linkLibC();
-    exe.addPackagePath("sfml", "sfml-wrapper/src/sfml/sfml.zig");
-    exe.addLibPath("csfml/lib/msvc/"); // In the case of windows
-    exe.linkSystemLibrary("csfml-graphics");
-    exe.linkSystemLibrary("csfml-system");
-    exe.linkSystemLibrary("csfml-window");
-    exe.linkSystemLibrary("csfml-audio");
-    exe.addIncludeDir("csfml/include/"); // Not always necessary
-    exe.setTarget(target);
-    exe.setBuildMode(mode);
-    exe.install();
+    const exe = b.addExecutable(.{
+        .name = "my_program",
+        .root_source_file = b.path("src/main.zig"),
+        .target = target,
+        .optimize = mode,
+    });
 
+    const dep = b.dependency("sfml", .{}).module("sfml");
+    exe.root_module.addImport("sfml", dep);
+
+    // Necessary when the includes and libs are not available system wide, change the paths to what you want if that's the case
+    dep.addIncludePath(b.path("csfml/include/"));
+    exe.addLibraryPath(b.path("csfml/lib/msvc/"));
+
+    sfml.link(exe);
+
+    const run = b.addRunArtifact(exe);
     const run_step = b.step("run", "Run the game");
-    run_step.dependOn(&exe.run().step);
+    run_step.dependOn(&run.step);
 }
 ```
 
-And here is how I organize my project tree when working on windows:
+## How to compile the examples?
 
-+ sfml-wrapper
-+ csfml
-+ + include
-+ + lib
-+ src
-+ build.zig
+This repos has a build.zig file for tests and examples. It has steps called `test` and `run-[example_name]` (see [[Examples]] for a list of the examples you can test). If you have a local installation of CSFML you might need to edit the following lines to match your situation:
 
-On linux, you don't need to put the csfml headers and lib files in the project directory if the lib is installed on the system.
+```zig
+module.addLibraryPath(b.path("csfml/lib/msvc/"));
+module.addIncludePath(b.path("csfml/include/"));
+```
