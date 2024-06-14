@@ -25,7 +25,7 @@ Replace `exe` with the name of the compile you're trying to make. You'll then be
 
 ### Adding the include path
 
-If you have installed CSFML system-wide, you can skip this step. Otherwise, provide the path to the `include` folder of CSFML this way:
+If you have installed CSFML system-wide, you can skip this step. On windows, you can use the `C_INCLUDE_PATH` environment variable. Otherwise, provide the path to the `include` folder of CSFML this way:
 
 ```zig
 dep.addIncludePath(b.path("csfml/include/"));
@@ -35,7 +35,7 @@ Change it to what the actual path is.
 
 ### Adding the library path
 
-If you have installed CSFML system-wide, you can skip this step. Otherwise, provide the path to the libs folder of CSFML this way:
+If you have installed CSFML system-wide, you can skip this step. On windows, you can use the `LIBRARY_PATH` environment variable. Otherwise, provide the path to the libs folder of CSFML this way:
 
 ```zig
 exe.addLibraryPath(b.path("csfml/lib/msvc/"));
@@ -66,7 +66,7 @@ You can also call these manually especially if you want to not link all of them.
 
 ### Adding the dynamic link libraries
 
-You will need your program to be able to reach the dynamic libs. On windows, those are the DLLs you need, you can for instance put them in the project directory.
+You will need your program to be able to reach the dynamic libs. On windows, those are the DLLs you need, you can for instance put them in the project directory, or add the path to them to the `PATH` environment variable.
 
 - csfml-system-2.dll
 - csfml-window-2.dll
@@ -74,7 +74,7 @@ You will need your program to be able to reach the dynamic libs. On windows, tho
 - csfml-audio-2.dll (and openal32.dll)
 - csfml-network-2.dll
 
-If you forget these, the build error could be a little bit cryptic. On linux, if libcsfml is properly installed, the program will be able to reach them automatically without you having to put them in the directory. Sometimes you need to edit `LD_LIBRARY_PATH` to make it work, on linux.
+If you forget these, the build error could be a little bit cryptic (error 53). On linux, if libcsfml is properly installed, the program will be able to reach them automatically without you having to put them in the directory. Sometimes you need to edit `LD_LIBRARY_PATH` to make it work, on linux.
 
 ### Complete build.zig
 
@@ -110,7 +110,7 @@ pub fn build(b: *std.Build) void {
 
 ## How to compile the examples?
 
-This repos has a build.zig file for tests and examples. It has steps called `test` and `run-[example_name]` (see [[Examples]] for a list of the examples you can test). If you have a local installation of CSFML you might need to edit the following lines to match your situation:
+This repos has a build.zig file for tests and examples. It has steps called `test` and `run-[example_name]` (see [[Examples]] for a list of the examples you can test). If you have a local installation of CSFML you might need to add the following lines to match your situation:
 
 ```zig
 module.addLibraryPath(b.path("csfml/lib/msvc/"));
