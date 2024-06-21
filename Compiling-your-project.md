@@ -110,7 +110,16 @@ pub fn build(b: *std.Build) void {
 
 ## How to compile the examples?
 
-This repos has a build.zig file for tests and examples. It has steps called `test` and `run-[example_name]` (see [[Examples]] for a list of the examples you can test). If you have a local installation of CSFML you might need to add the following lines to match your situation:
+This repos has a build.zig file for tests and examples. It has steps called `test` and `run-[example_name]` (see [[Examples]] for a list of the examples you can test). Each `run-` step also has an install version to just get the compiled example in `zig-out`, just remove the `run-` prefix. There is also the `all` command to compile all examples.
+
+For instance:
+
+- `zig build green_circle` (compile the green circle example as an executable in zig-out)
+- `zig build run-sfml_example` (run the "sfml example")
+- `zig build all` (compile all examples)
+- `zig build test` (run the test suite)
+
+If you have a local installation of CSFML you might need to add the following lines to match your situation:
 
 ```zig
 module.addLibraryPath(b.path("csfml/lib/msvc/"));
